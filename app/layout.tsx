@@ -1,19 +1,73 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Geist, Geist_Mono } from 'next/font/google'
+import { Toaster } from 'sonner'
+
+import { PortalProvider } from '@/components/providers/portal-provider'
 import './globals.css'
 
+const geistSans = Geist({
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
+})
+
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+})
+
+const description =
+  'Access your NiraChain node ownership, track reward distributions, and manage your node holder account from one secure dashboard. Demonstration environment with simulated data.'
+
 export const metadata: Metadata = {
-  title: 'NIRA CHAIN | Validator Operations Console',
-  description: 'A technical console for managed node ownership, simulated network activity, internal rewards, and account operations.',
-  generator: 'v0.app',
-  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  title: {
+    default: 'NiraChain — Node Holder Portal',
+    template: '%s · NiraChain Node Holder Portal',
+  },
+  description,
+  applicationName: 'NiraChain Node Holder Portal',
+  openGraph: {
+    title: 'NiraChain — Node Holder Portal',
+    description,
+    type: 'website',
+  },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#080d12',
+  width: 'device-width',
+  initialScale: 1,
+  colorScheme: 'light',
+  themeColor: '#071120',
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className="dark"><body className="antialiased">{children}{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  return (
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${geistMono.variable} bg-background`}
+    >
+      <body className="min-h-svh font-sans antialiased">
+        <PortalProvider>
+          {children}
+          <Toaster
+            position="bottom-right"
+            closeButton
+            toastOptions={{
+              style: {
+                borderRadius: '0.75rem',
+                border: '1px solid var(--border)',
+                boxShadow: 'var(--shadow-card)',
+              },
+            }}
+          />
+        </PortalProvider>
+        {process.env.NODE_ENV === 'production' && <Analytics />}
+      </body>
+    </html>
+  )
 }
